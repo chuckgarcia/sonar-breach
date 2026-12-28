@@ -6,6 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://sonarbreach.goatcounter.com; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sonar Breach</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sonar Breach">
+<meta property="og:title" content="Sonar Breach · Batalla naval">
+<meta property="og:description" content="Acomoda tu flota, escucha el radar y hunde al enemigo. Sin cuentas, en computadora o teléfono.">
+<meta property="og:url" content="https://chuckgarcia.github.io/sonar-breach/">
+<meta property="og:image" content="https://chuckgarcia.github.io/sonar-breach/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sonar Breach: un submarino dispara un torpedo a un barco al anochecer">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Batalla naval desde la consola de un submarino. Acomoda tu flota, escucha el radar y hunde al enemigo. Sin cuentas, en computadora o teléfono.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#3f524d">
@@ -14,10 +23,11 @@
 </head>
 <body>
 <div id="intro" role="button" tabindex="0" aria-label="Sonar Breach, batalla naval. Presiona para continuar"><canvas id="in-mar"></canvas><canvas id="in-fx"></canvas>
-<div id="logo" aria-hidden="true"><div class="l1"></div><div class="l2"></div><div class="l3">Batalla naval</div></div><p id="in-sig"></p><small>v0.3.1</small></div>
+<div id="logo" aria-hidden="true"><div class="l1"></div><div class="l2"></div><div class="l3">Batalla naval</div></div><p id="in-sig"></p><small>v0.3.2</small></div>
 <main id="sub" class="colocar" data-ver="flota">
 <div id="top"><h1>Sonar Breach</h1><i class="tubo"></i><nav>
 <button class="tecla" id="b-son" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5m0-5l-5 5"/></svg></button>
+<button class="tecla" id="b-fra" aria-label="Mandar una frase" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4.5 4V16H4z"/></svg></button>
 <button class="tecla" id="b-ay" aria-label="Cómo se juega"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.3M12 18.5v.1"/></svg></button>
 <button class="tecla" id="b-aj" aria-label="Menú y ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
 </nav></div>
@@ -31,24 +41,35 @@
 <section class="scr" id="radar" aria-label="Radar"><header><h2>Radar</h2><span id="i-radar"></span></header><div class="bd"><canvas id="rad"></canvas><div class="gr" id="gr-radar"></div></div></section>
 <p id="msg" role="status"></p>
 <canvas id="dano" aria-hidden="true"></canvas><div id="luz"></div>
+<div id="frases" hidden></div><button id="aviso" role="status" hidden></button>
 <div id="camara" hidden><div class="marco"><div id="cam-v"></div><p id="cam-t" role="status"></p></div></div>
 <div class="esc" id="e-menu"><form class="hoja"><h2>Sonar Breach</h2><p class="pres">Hunde los cinco barcos enemigos antes de que hundan los tuyos.</p>
 <fieldset><legend>Modo</legend><div class="niv dos" id="modo"><label><input type="radio" name="modo" id="m-0" value="0">Clásico</label><label><input type="radio" name="modo" id="m-1" value="1">Táctico</label></div><p id="modo-d" class="det" aria-live="polite"></p></fieldset>
 <fieldset><legend>Dificultad</legend><div class="niv" id="niv"></div><p id="niv-d" class="det" aria-live="polite"></p></fieldset>
-<button class="bot pri" id="b-ini">Iniciar patrulla</button><div class="par"><button type="button" class="bot" data-abre="e-ayuda">Cómo se juega</button><button type="button" class="bot" data-abre="e-aj">Ajustes y reglas</button></div></form></div>
+<button class="bot pri" id="b-ini">Iniciar patrulla</button><button type="button" class="bot" id="b-linea" hidden>Jugar en línea con alguien</button><div class="par"><button type="button" class="bot" data-abre="e-ayuda">Cómo se juega</button><button type="button" class="bot" data-abre="e-aj">Ajustes y reglas</button></div></form></div>
+<div class="esc" id="e-linea" hidden><div class="hoja"><h2 id="in-t">Jugar en línea</h2><p id="in-d"></p>
+<label class="campo">Tu nombre<input type="text" id="in-nom" maxlength="14" autocomplete="nickname" placeholder="Capitán"></label>
+<button class="bot pri" id="in-crear">Crear sala</button>
+<label class="campo" id="in-codl">Código de la sala<input type="text" id="in-cod" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7QF M2PX"></label>
+<button class="bot" id="in-unir">Entrar con código</button><p id="in-err" role="status"></p><button class="bot" id="in-volver">Volver</button></div></div>
+<div class="esc" id="e-sala" hidden><div class="hoja"><h2>Tu sala está lista</h2><p>Mándale el enlace a tu rival. En cuanto entre, empiezan los dos.</p>
+<div class="placa"><small>Código de la sala</small><b id="s-cod"></b><span id="s-modo"></span></div>
+<input type="text" id="s-url" readonly aria-label="Enlace de la sala">
+<div class="par"><button class="bot pri" id="s-share">Compartir</button><button class="bot" id="s-copy">Copiar enlace</button></div>
+<p class="radar-espera"><i></i>Esperando a tu rival… Puedes ir a otra app y volver, la sala te espera.</p><button class="bot" id="s-salir">Cancelar</button></div></div>
 <div class="esc" id="e-ayuda" hidden><div class="hoja"><h2>Cómo se juega</h2><ul>
 <li><b>Acomoda:</b> arrastra tus barcos sobre el mar y tócalos para girarlos. Cuando estén, pulsa Listo.</li><li><b>Apunta:</b> toca una casilla del radar para fijar la mira.</li><li><b>Dispara:</b> pulsa Fuego o toca otra vez la misma casilla.</li><li><b>Lee el radar:</b> rojo es acierto, blanco es agua. Un recuadro rojo es un barco hundido.</li><li><b>Teclado:</b> flechas para mover, Enter para disparar, R para girar y M para el sonido.</li></ul><p><b>Modo Táctico.</b> Cada barco tiene una habilidad de un solo uso, y la pierdes si te lo hunden. Usa máximo una por turno y luego dispara.</p><ul id="ay-habs"></ul><button class="bot pri" data-cierra>Entendido</button></div></div>
 <div class="esc" id="e-aj" hidden><div class="hoja"><h2>Ajustes</h2>
 <label class="op"><b>Efectos</b><input type="range" id="v-fx" min="0" max="1" step=".05"></label><label class="op"><b>Ambiente y sonar</b><input type="range" id="v-amb" min="0" max="1" step=".05"></label>
 <label class="op"><b>Confirmar cada disparo</b><small>Apágalo para disparar con un solo toque.</small><input type="checkbox" id="o-conf"></label>
 <label class="op"><b>Cámara de hundimiento</b><small>Muestra de cerca cada barco que se va a pique.</small><input type="checkbox" id="o-cam"></label>
-<p><b>Reglas para probar.</b> Las dos primeras se aplican en la siguiente partida.</p>
+<div id="reglas-local"><p><b>Reglas para probar.</b> Las dos primeras se aplican en la siguiente partida.</p>
 <label class="op"><b>Repetir turno al acertar</b><small>Vale para ti y para el enemigo.</small><input type="checkbox" id="o-extra"></label>
 <label class="op"><b>Barcos sin tocarse</b><small>Debe quedar una casilla libre entre ellos.</small><input type="checkbox" id="o-sin"></label>
-<label class="op"><b>45 segundos por turno</b><small>Si se acaba el tiempo, pierdes el turno.</small><input type="checkbox" id="o-reloj"></label>
+<label class="op"><b>45 segundos por turno</b><small>Si se acaba el tiempo, pierdes el turno.</small><input type="checkbox" id="o-reloj"></label></div>
 <div class="par"><button class="bot" id="b-nueva">Nueva partida</button><button class="bot" data-cierra>Volver</button></div></div></div>
 <div class="esc" id="e-fin" hidden><div class="hoja"><h2 id="f-t"></h2><p id="f-p"></p><div class="cifras" id="f-c"></div><button class="bot pri" id="b-rev">Revancha</button><div class="par"><button class="bot" id="b-ver">Ver tableros</button><button class="bot" id="b-menu">Cambiar dificultad</button></div></div></div>
 </main>
-<script src="js/reglas.js"></script><script src="js/ia.js"></script><script src="js/audio.js"></script><script src="js/barcos.js"></script><script src="js/mar.js"></script><script src="js/radar.js"></script><script src="js/intro.js"></script><script src="js/averias.js"></script><script src="js/contador.js"></script><script src="js/juego.js"></script>
+<script src="js/reglas.js"></script><script src="js/ia.js"></script><script src="js/audio.js"></script><script src="js/barcos.js"></script><script src="js/mar.js"></script><script src="js/radar.js"></script><script src="js/intro.js"></script><script src="js/averias.js"></script><script src="js/contador.js"></script><script src="js/linea.js"></script><script src="js/juego.js"></script>
 </body>
 </html>

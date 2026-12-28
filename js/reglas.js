@@ -73,6 +73,11 @@ const restan=(p,mis)=>{const z=zona(p.i,p);return Math.max(0,p.n-mis.slice(p.des
 function vista(g,quien){const r=1-quien,t=g.tiros[r];return{op:g.op,turno:g.turno,gana:g.gana,
  mis:t.map(c=>({c,toco:!!barcoEn(g.flotas[r],c)})),hundidos:g.flotas[r].filter(s=>hundido(s,t)).map(s=>({...s})),recibidos:[...g.tiros[quien]],flota:g.flotas[quien],
  pistas:g.pistas[quien],escudo:g.escudo[quien],puede:HABILIDADES.map((_,i)=>!g.hab&&disponible(g,quien,i))}}
-const R={FLOTA,TOTAL,OPCIONES,casillas,nombre,vecinas,cabe,flotaAlAzar,limpiaFlota,flotaValida,hundido,barcoEn,nueva,disparar,pasar,vista,HABILIDADES,habilidad,disponible,zona,restan};
+// Lo que el servidor le manda a un jugador, siempre desde su punto de vista (0 = yo, 1 = rival).
+// La flota rival solo aparece cuando la partida terminó.
+function espejo(g,q){const v=vista(g,q),mio=g.turno===q,fin=g.gana!==null;return{op:g.op,flota:v.flota,recibidos:v.recibidos,mis:v.mis,hundidos:v.hundidos,pistas:v.pistas,
+ turno:mio?0:1,gana:fin?(g.gana===q?0:1):null,hab:mio&&g.hab,usadas:g.usadas[q],escudo:g.escudo[q],rival:fin?g.flotas[1-q]:null}}
+const PROTOCOLO=1; // sube cuando cambian los mensajes del modo en línea
+const R={PROTOCOLO,espejo,FLOTA,TOTAL,OPCIONES,casillas,nombre,vecinas,cabe,flotaAlAzar,limpiaFlota,flotaValida,hundido,barcoEn,nueva,disparar,pasar,vista,HABILIDADES,habilidad,disponible,zona,restan};
 if(typeof module!=='undefined'&&module.exports)module.exports=R;else raiz.Reglas=R;
 })(typeof self!=='undefined'?self:this);

@@ -1,0 +1,64 @@
+name: Servidor (Google Cloud)
+# Publica el servidor cuando cambia. A mano también permite apagar o encender el modo en línea.
+on:
+  push:
+    branches: [main]
+    paths: ['servidor/**', js/reglas.js, Dockerfile, .dockerignore, .github/workflows/servidor.yml]
+  workflow_dispatch:
+    inputs:
+      accion:
+        type: choice
+        options: [desplegar, apagar, encender]
+        default: desplegar
+permissions:
+  contents: read
+concurrency: servidor
+env:
+  # Datos de identificación, no son secretos. Vacíos hasta correr servidor/preparar.sh
+  PROYECTO: ''
+  NUMERO: ''
+  REGION: us-central1
+jobs:
+  servidor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Pruebas
+        run: cd servidor && npm ci --ignore-scripts && npm test && node --test ../pruebas/*.test.js
+      - name: Construir
+        run: docker build -t sonar .
+      - name: Entrar a Google Cloud
+        if: env.PROYECTO != ''
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: ${{ env.PROYECTO }}
+          workload_identity_provider: projects/${{ env.NUMERO }}/locations/global/workloadIdentityPools/github/providers/github
+          service_account: sb-despliegue@${{ env.PROYECTO }}.iam.gserviceaccount.com
+      - name: Desplegar
+        if: env.PROYECTO != '' && (github.event_name == 'push' || inputs.accion == 'desplegar')
+        run: |
+          IMG=$REGION-docker.pkg.dev/$PROYECTO/sonar/servidor:$GITHUB_SHA
+          gcloud auth configure-docker $REGION-docker.pkg.dev --quiet
+          docker tag sonar "$IMG" && docker push --quiet "$IMG"
+          # --timeout 3600: una conexión dura hasta una hora y luego el juego se reconecta solo
+          gcloud run deploy sonar-breach --image "$IMG" --region $REGION --project $PROYECTO --quiet \
+            --service-account sb-servidor@$PROYECTO.iam.gserviceaccount.com \
+            --max-instances 1 --min-instances 0 --concurrency 250 --timeout 3600 --memory 512Mi --cpu 1
+          if [ "$(curl -fsS https://sonar-breach-$NUMERO.$REGION.run.app/salud | grep -c '"activo":true')" = 1 ]; then node servidor/humo.js wss://sonar-breach-$NUMERO.$REGION.run.app/ws; fi
+      - name: Apagar o encender
+        if: env.PROYECTO != '' && github.event_name == 'workflow_dispatch' && inputs.accion != 'desplegar'
+        env:
+          ACCION: ${{ inputs.accion }}
+        run: |
+          [ "$ACCION" = apagar ] && V=0 || V=1
+          gcloud run services update sonar-breach --region $REGION --project $PROYECTO --quiet --update-env-vars ACTIVO=$V

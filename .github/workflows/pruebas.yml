@@ -18,3 +18,4 @@ jobs:
         with:
           node-version: 24
       - run: node --test pruebas/*.test.js
+      - run: cd servidor && npm ci --ignore-scripts && npm test
