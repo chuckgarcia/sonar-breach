@@ -1,0 +1,31 @@
+# Crea el tag vX.Y.Z y la versión en GitHub cuando cambia la versión de index.html
+name: Publicar versión
+on:
+  push:
+    branches: [main]
+    paths: [index.html, CHANGELOG.md, .github/workflows/version.yml]
+permissions:
+  contents: write
+concurrency: version
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: node --test pruebas/*.test.js
+      - name: Crear tag y versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP '<small>v\K[0-9]+\.[0-9]+\.[0-9]+(?=</small>)' index.html | head -1)
+          [ -n "$VER" ] || { echo "No encontré la versión en index.html"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v$VER" >/dev/null; then echo "v$VER ya existe"; exit 0; fi
+          awk -v v="$VER" '$0=="## ["v"]"{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > notas.md
+          gh release create "v$VER" --target "$GITHUB_SHA" --title "Sonar Breach v$VER" --notes-file notas.md
