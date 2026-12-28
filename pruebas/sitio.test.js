@@ -1,0 +1,7 @@
+const test=require('node:test'),A=require('node:assert'),fs=require('fs'),path=require('path'),raiz=path.join(__dirname,'..'),lee=f=>fs.readFileSync(path.join(raiz,f),'utf8');
+const html=lee('index.html'),js=fs.readdirSync(path.join(raiz,'js')).map(f=>[f,lee('js/'+f)]);
+test('la política de seguridad está puesta y solo permite scripts propios',()=>{A.match(html,/Content-Security-Policy[^>]*script-src 'self';/);A.ok(!/<script(?![^>]*src="js\/)/.test(html));A.ok(!/\son[a-z]+=/.test(html))});
+test('sin eval ni direcciones externas, salvo el contador',()=>{for(const[f,s]of js){A.ok(!/\beval\(|new Function|document\.write/.test(s),f);const u=[...s.matchAll(/(?:https?|wss?):\/\/[\w.-]+/g)].map(m=>m[0]);A.deepEqual(u,f==='contador.js'?['https://sonarbreach.goatcounter.com']:[],f)}});
+test('el contador no manda nada fuera del sitio publicado y solo nombres de eventos',()=>{const corre=h=>{const env=[];new Function('location','document','Image',lee('js/contador.js')+';Contador.evento("partida-clasico-capitan")')({hostname:h},{referrer:''},class{set src(v){env.push(new URL(v))}});return env};
+ A.equal(corre('localhost').length,0);const e=corre('chuckgarcia.github.io');A.deepEqual(e.map(u=>u.searchParams.get('p')),['/','partida-clasico-capitan']);for(const u of e)A.deepEqual([...u.searchParams.keys()].sort(),['e','p','rnd','t'])});
+test('todos los scripts que pide la página existen',()=>{for(const m of html.matchAll(/(?:src|href)="((?:js\/|\w+\.css)[^"]*)"/g))A.ok(fs.existsSync(path.join(raiz,m[1])),m[1])});
