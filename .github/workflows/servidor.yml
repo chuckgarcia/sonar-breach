@@ -34,6 +34,7 @@ jobs:
         with:
           node-version: 24
       - name: Pruebas
+        timeout-minutes: 3
         run: cd servidor && npm ci --ignore-scripts && npm test && node --test ../pruebas/*.test.js
       - name: Construir
         run: docker build -t sonar .

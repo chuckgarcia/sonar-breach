@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "local": "node local.js",
-    "test": "node --test pruebas/*.test.js"
+    "test": "node --test --test-force-exit --test-timeout=60000 pruebas/*.test.js"
   },
   "engines": {
     "node": ">=22"
