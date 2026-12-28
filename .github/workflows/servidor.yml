@@ -14,9 +14,9 @@ permissions:
   contents: read
 concurrency: servidor
 env:
-  # Datos de identificación, no son secretos. Vacíos hasta correr servidor/preparar.sh
-  PROYECTO: ''
-  NUMERO: ''
+  # Datos de identificación que imprime servidor/preparar.sh; no son secretos
+  PROYECTO: sonar-breach-57cd4a
+  NUMERO: '384430914449'
   REGION: us-central1
 jobs:
   servidor:

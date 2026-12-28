@@ -28,8 +28,9 @@ gcloud services enable run.googleapis.com firestore.googleapis.com artifactregis
 
 paso "Base de datos (Firestore) con borrado automático"
 existe gcloud firestore databases describe --database='(default)' --project "$P" || insiste gcloud firestore databases create --location=$REGION --type=firestore-native --project "$P"
-gcloud firestore fields ttls update expira --collection-group=salas --enable-ttl --async --project "$P" --quiet >/dev/null
-gcloud firestore indexes fields update datos --collection-group=salas --disable-indexes --async --project "$P" --quiet >/dev/null
+# recién activada la API, estos permisos tardan un poco en llegar
+insiste gcloud firestore fields ttls update expira --collection-group=salas --enable-ttl --async --project "$P" --quiet
+insiste gcloud firestore indexes fields update datos --collection-group=salas --disable-indexes --async --project "$P" --quiet
 
 paso "Cuentas de servicio con permisos mínimos"
 for a in $CORRE $SUBE; do existe gcloud iam service-accounts describe "$(sa $a)" --project "$P" || gcloud iam service-accounts create $a --display-name="Sonar Breach: $a" --project "$P"; done
