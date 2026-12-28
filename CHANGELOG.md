@@ -1,6 +1,6 @@
 # Cambios
 
-## [0.4.0] · en preparación
+## [0.4.0]
 - Modo en línea para dos: crea una sala, comparte el enlace y jueguen en Clásico o Táctico, con revancha y marcador.
 - Servidor de salas que valida cada jugada y nunca revela la flota del rival. Se reconecta solo.
 

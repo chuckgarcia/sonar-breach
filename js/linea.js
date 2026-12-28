@@ -1,7 +1,7 @@
 'use strict';
 // Conexión con el servidor de salas: mensajes, reconexión y la clave de tu lugar. No decide nada del juego.
 const Linea=(()=>{
-const SERVIDOR=''; // dirección wss del servidor; vacía = modo en línea oculto
+const SERVIDOR='wss://sonar-breach-384430914449.us-central1.run.app/ws'; // dirección wss del servidor; vacía = modo en línea oculto
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),dir=local?`ws://${location.host}/ws`:location.hostname==='chuckgarcia.github.io'?SERVIDOR:'';
 let ws=null,ses=null,oye=null,pend=null,intentos=0,espera=0,oculta=0;
 // la clave vive solo en esta pestaña: sobrevive a recargar, pero no a cerrarla
